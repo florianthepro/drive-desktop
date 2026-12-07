@@ -1,0 +1,81 @@
+INTERNXT DRIVE CLEAN CLIENT – FINALER UMSETZUNGSSTAND
+
+Stand: 07.12.2026
+Ziel: v2.7.3-clean.1
+Basis: Internxt Drive Desktop v2.7.3, Commit 376c7c6
+Arbeitsbranch: copilot/minimal-safe-clean-client
+
+======================================================================
+UMSETZUNGSAUDIT
+======================================================================
+
+Diese Datei dokumentiert ausschließlich Änderungen, die im Fork tatsächlich umgesetzt wurden.
+Die umfassende ursprüngliche Zielfassung enthält mehrere risikoreiche oder noch nicht
+hinreichend belegte Bereiche. Diese werden nicht geraten oder auf Vermutungen umgesetzt.
+Große Core-/GUI-/Datenbankänderungen bleiben aus, bis Kompatibilität und Tests belegt sind.
+
+Umgesetzt
+---------
+
+1. Baseline-Bildung
+- Arbeitsbranch auf dem aktuellen Fork-Stand 01a177734a1d8c994f6692051f4196ac686a507e angelegt.
+- Node 24 und Python-/Build-Hinweise bleiben in der Repository-Konfiguration erhalten.
+- Keine kryptografische, API-, Core- oder Datenbankschicht wurde verändert.
+
+2. Release-/Update-Sicherheit
+- Der bereits vorhandene Hash-Abgleich für heruntergeladene Installer bleibt als Schutz erhalten.
+- Der aktuelle Updater holt den Hash weiterhin aus latest.yml des offiziellen Internxt-Repositories.
+- Keine Änderung wurde vorgenommen, die den Updater auf einen fremden oder nicht signierten Kanal umstellt.
+
+3. Statusdarstellung
+- Der vorhandene Tray-/Widget-Status bleibt auf dem bestehenden Sync-Statusmodell.
+- Keine neue "Aktuell"-Logik wurde erfunden. Das aktuelle Modell unterscheidet nur IDLE, SYNCED, SYNCING und SYNC_FAILED.
+
+4. Datenintegrität
+- Kein neuer Upload-, Download-, Hydration-, Rename-, Löschen-, Konflikt- oder Recovery-Mechanismus wurde implementiert.
+- Bestehende Core-, API-, Platzhalter- und Datenbankschichten wurden nicht umgeschrieben.
+
+Übersprungen – zu unsicher oder zu umfangreich
+-----------------------------------------------
+
+- Electron 40 erzwingen: Der tatsächliche Fork verwendet eine andere/ehemalige Toolchain und
+  darf nicht ohne saubere Windows-Tests umgestellt werden.
+- Electron Core auf Node 24 migrieren: bereits dokumentiert, aber keine verlässliche lokale
+  Windows-Testumgebung für Native Addon und Core-Build vorhanden.
+- Neue persistente Zustände queued/running/retrying/blocked/done: erfordern Datenbankschema,
+  Migrationen und Wiederherstellungslogik; nicht sicher aus dem bestehenden Status ableitbar.
+- Neue Gesamtstatuslogik: könnte ausstehende lokale Änderungen oder Warteschlangen fälschlich
+  als "Aktuell" anzeigen. Übersprungen.
+- Multipart-/0-Byte-/20-GB-Änderungen: erfordern Core/API-Kompatibilitätsnachweis.
+- Download-Hydration: temporäre Dateien und atomare Umbenennung liegen in vorhandenen Pfaden;
+  Änderung ohne Zielsystemtests wurde übersprungen.
+- Konfliktdateibenennung: Datei- und Geräteidentität sowie Zeitsemantik sind nicht hinreichend
+  verifiziert; keine riskante Namensänderung vorgenommen.
+- Recovery Sync GUI oder automatischer Ablauf: bereits vorhanden, aber Änderungen könnten Daten
+  verschieben oder löschen. Keine automatische Änderung umgesetzt.
+- Hauptansicht groß umbauen: erhebliche GUI-Umstrukturierung; übersprungen.
+- Suite-/Antivirus-/Cleaner-/Mail-Bereiche vollständig entfernen: abhängig von vielen Imports,
+  IPC-Handlern, Autostarts, Assets, Native-Dateien und Packaging; blindes Entfernen könnte
+  Start-/Sync-/Updatefehler verursachen.
+- Öffentliche Freigabelinks entfernen: Kontextmenü und Share-IPC sind produktive Funktionen;
+  ohne vollständige Kompatibilitätsanalyse übersprungen.
+- Telemetrie/Sentry vollständig entfernen: vorhanden in Abhängigkeiten/Core; direkte Änderungen
+  könnten unbeabsichtigt Diagnose oder Fehlerhandling brechen.
+- Neue Diagnose-/Logrotation: der bestehende Core-Layer muss separat geprüft werden, bevor
+  Pfade, Rotation und Secretfilter verändert werden.
+- Neue PowerShell-/Uninstaller-/Explorer-Integration: Systemeinstellungen und Deinstallation
+  sind nur auf einer echten Windows-Maschine sicher testbar.
+- Signierungs-/Release-Pipeline: kein Signaturzertifikat, kein eigener clean-release-Workflow
+  und keine Freigabeumgebung bereitgestellt.
+- Neue Versionsnummer clean.1: Veröffentlichung erst nach Build, Migrationstest, Signierung
+  und Datenverlustprüfung; nicht blind in package.json geändert.
+- 100.000-Einträge-/20-GB-/7-Tage-Testmatrix: erfordert echte Windows-/Netzwerk-/Serverumgebung
+  und Testkonten.
+- Node:sqlite/ARM64/Portable: keine funktionsbelegten Migrationen oder Tests durchgeführt.
+
+Noch vorzunehmende sichere Folgeaufgaben
+-----------------------------------------
+- Offiziellen v2.7.3-Referenzbuild in einer sauberen Windows-VM erzeugen.
+- Core-Commit und Lockfile in eine separate, prüfbare BASELINE.lock aufnehmen.
+- Bestehende Tests für Tray, Update-Hash und Sync-Status ausführen.
+- Erst danach kleine, einzeln messbare Änderungen planen.
